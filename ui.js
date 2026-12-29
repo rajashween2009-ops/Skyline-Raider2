@@ -74,7 +74,7 @@ const VIEWS={
 let pending=null;
 const look={id:'vanguard',yaw:.7,pitch:.4,held:false};
 function show(name){
-  const keep=screen===name?sc.scrollTop:0;screen=name;
+  const keep=screen===name?sc.scrollTop:0;if(screen!==name)delete sc.dataset.sure;screen=name;
   sc.innerHTML=name==='game'?'':VIEWS[name]();sc.style.display=name==='game'?'none':'flex';sc.scrollTop=keep;
   sc.classList.toggle('solid',['levels','store','endless','settings'].includes(name));
   hud.style.display=name==='game'||name==='pause'?'block':'none';
@@ -153,9 +153,10 @@ sc.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.di
 sc.addEventListener('input',e=>{if(e.target.id==='sens'){P.sens=+e.target.value;save()}});
 
 /* ---------- flight input: drag to steer, like the Android build ---------- */
-const pad=$('gl'),over=$('ov');let finger=null,fx=0,fy=0;
-over.addEventListener('pointerdown',e=>{if(screen!=='game'||finger!==null)return;finger=e.pointerId;fx=e.clientX;fy=e.clientY;try{over.setPointerCapture(finger)}catch(_){}});
-over.addEventListener('pointermove',e=>{if(e.pointerId!==finger||screen!=='game')return;let dx=e.clientX-fx,dy=e.clientY-fy;if(APP.rot)[dx,dy]=[dy,-dx];const k=P.sens/(APP.h*(1.12-game.p.blend*.24));drag(dx*k,-dy*k);fx=e.clientX;fy=e.clientY});
+const over=$('ov');let finger=null,fx=0,fy=0;
+over.addEventListener('pointerdown',e=>{if(screen!=='game'||!game||finger!==null)return;finger=e.pointerId;fx=e.clientX;fy=e.clientY;try{over.setPointerCapture(finger)}catch(_){}});
+over.addEventListener('pointermove',e=>{if(e.pointerId!==finger||screen!=='game'||!game)return;let dx=e.clientX-fx,dy=e.clientY-fy;if(APP.rot)[dx,dy]=[dy,-dx];const k=P.sens/(APP.h*(1.12-game.p.blend*.24));drag(dx*k,-dy*k);fx=e.clientX;fy=e.clientY});
+addEventListener('resize',()=>{if(window.R&&R.resize)R.resize()});
 for(const t of['pointerup','pointercancel','lostpointercapture'])over.addEventListener(t,e=>{if(e.pointerId===finger)finger=null});
 for(const[id,f]of[['boost',boost],['roll',barrel],['emp',emp]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(game&&!paused)f()});
 function pause(){if(screen==='game'&&game&&game.phase==='play'){paused=true;SND.pause();show('pause')}}
@@ -194,7 +195,7 @@ function overlay(){
     if(e===p.lock){const q=R.project(e.x,e.y,e.z),r=16+e.r*4;ctx.strokeStyle='#ff8f3f';ctx.beginPath();ctx.arc(q.x,q.y,r,0,6.29);for(let i=0;i<4;i++){const a=i*1.571;ctx.moveTo(q.x+Math.cos(a)*(r-5),q.y+Math.sin(a)*(r-5));ctx.lineTo(q.x+Math.cos(a)*(r+7),q.y+Math.sin(a)*(r+7))}ctx.stroke()}}
   /* aim marker */
   const aim=R.project(p.camX+((p.x-p.camX)/28+p.aimX*.42)*34,p.camY+((p.y-p.camY)/28+p.aimY*.25)*34,34);
-  if(!p.lock&&g.phase==='play'){ctx.strokeStyle='#39d9e8cc';ctx.beginPath();ctx.arc(aim.x,aim.y,11,0,6.29);ctx.stroke()}
+  if(!p.lock&&g.phase==='play'&&aim.w>0){ctx.strokeStyle='#39d9e8cc';ctx.beginPath();ctx.arc(aim.x,aim.y,11,0,6.29);ctx.stroke()}
   ctx.font='700 17px Fredoka,system-ui';ctx.lineWidth=4;ctx.strokeStyle='#2a140a';
   const text=(t,x,y,col)=>{ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)};
   for(const q of g.pops){const s=R.project(q.x,q.y,q.z);ctx.globalAlpha=Math.min(1,q.life*2);if(s.w>0)text(q.text,s.x,s.y,q.text[0]==='+'?'#ffe066':'#fff')}

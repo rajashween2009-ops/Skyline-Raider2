@@ -215,10 +215,12 @@ function moveEnemies(frameDt,spd){
       e.x+=(tx-e.x)*Math.min(1,dt*rate);e.y+=(ty-e.y)*Math.min(1,dt*rate);e.z+=(tz-e.z)*Math.min(1,dt*(e.kind==='boss'?1.15:2.2));
       if(!E.cfg.tutorial&&e.z>=(e.kind==='boss'?16:14)&&e.z<=(e.kind==='boss'?42:56))telegraph(e,dt,e.kind==='boss');
     }
-    e.vx=(e.x-px)/dt;e.vy=(e.y-py)/dt;e.vz=(e.z-pz)/dt;
-    /* quadcopters lean the way they accelerate */
-    e.bank+=(clamp(Math.atan(((e.vx-pvx)/dt)/GRAV*.5+e.vx*.05),-.8,.8)-e.bank)*Math.min(1,dt*6);
-    e.pitch+=(clamp(((e.vz-pvz)/dt)*.01-e.vz*.012,-.5,.5)-e.pitch)*Math.min(1,dt*5);
+    if(dt>1e-6){
+      e.vx=(e.x-px)/dt;e.vy=(e.y-py)/dt;e.vz=(e.z-pz)/dt;
+      /* quadcopters lean the way they accelerate */
+      e.bank+=(clamp(Math.atan(((e.vx-pvx)/dt)/GRAV*.5+e.vx*.05),-.8,.8)-e.bank)*Math.min(1,dt*6);
+      e.pitch+=(clamp(((e.vz-pvz)/dt)*.01-e.vz*.012,-.5,.5)-e.pitch)*Math.min(1,dt*5);
+    }
     if(e.z<1.3)gone(e);
   }
 }

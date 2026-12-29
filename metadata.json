@@ -1,0 +1,5 @@
+{
+  "name": "Skyline Raider 3D",
+  "description": "Plain HTML, CSS, JavaScript, and WebGL2 arcade flight shooter across five worlds and six drones.",
+  "requestFramePermissions": []
+}

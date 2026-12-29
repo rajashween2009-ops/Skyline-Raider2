@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Skyline Raider 3D</title>
+<meta name="description" content="Skyline Raider 3D - arcade flight shooter powered by Three.js PBR rendering across five worlds, 50 missions, and six drones.">
+<meta property="og:title" content="Skyline Raider 3D">
+<meta property="og:description" content="Fly six distinct drones across five 3D worlds in this high-speed arcade flight shooter.">
 <style>
 @font-face{font-family:Fredoka;src:url(fredoka.ttf)}
 :root{--line:#ffffff2b;--gold:#ffc845;--cyan:#5fe3da;color-scheme:dark}
@@ -62,6 +65,8 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .b.or{background:linear-gradient(90deg,#ff7a35,#ff9d3f);border-color:#ffc08a66;color:#1d0d04}
 .b.yl{background:#ffc8451f;border-color:#ffc84599;color:#ffdc85}
 .b.tl{background:#4cc9c026;border-color:#5fe3da99;color:#9ff3ec}
+.b.cr{background:#ffffff12;border-color:#ffffff33;color:#ffffffcc}
+.b.rd{background:#ff4d3d28;border-color:#ff6a55aa;color:#ffb4a8}
 .b.on{background:#fff;border-color:#fff;color:#14111c}
 .b.sq{width:36px;height:36px;padding:0;flex:none}
 .b.big{display:flex;width:100%;margin-top:8px;font-size:15px}
@@ -121,7 +126,7 @@ h3{font-size:12px;text-transform:uppercase;letter-spacing:.1em;opacity:.65}
 
 <script src="data.js"></script>
 <script src="engine.js"></script>
-<script src="render.js"></script>
+<script src="render.bundle.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

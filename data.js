@@ -81,7 +81,7 @@ const SKILLS=[];
 const SAVE_KEY='skyline_raider_3d';
 const DEF={coins:0,stars:{},best:{},ranks:{},unlocked:{},up:{armour:1,firepower:1,firerate:1,boost:1,handling:1},skins:['vanguard'],skin:'vanguard',skills:[],gear:[...STARTER_GEAR],load:['wpn_pulse','wing_scout','core_basic'],xp:0,claimed:[],combo:0,bosses:0,endSec:0,endBest:{},rushBest:0,dailyDate:0,streak:0,tutorial:false,ace:false,scenery:0,owned:[0],sfx:true,music:true,vib:true,hq:false,sens:1.45};
 let P=JSON.parse(JSON.stringify(DEF));
-try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s)P={...P,...s,up:{...P.up,...s.up}}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&typeof s==='object'){P={...P,...s,up:{...P.up,...(s.up||{})}};if(!Array.isArray(P.skins)||!P.skins.length)P.skins=['vanguard'];if(!Array.isArray(P.load)||P.load.length!==3)P.load=[...STARTER_GEAR];if(!Array.isArray(P.gear)||!P.gear.length)P.gear=[...STARTER_GEAR];if(!Array.isArray(P.owned))P.owned=[0];if(!Array.isArray(P.skills))P.skills=[];if(!Array.isArray(P.claimed))P.claimed=[]}}catch(e){}
 const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(P))}catch(e){}};
 const totalStars=()=>Object.values(P.stars).reduce((a,b)=>a+b,0);
 const worldOpen=w=>totalStars()>=WORLDS[w].stars;
@@ -102,7 +102,7 @@ const xpNeed=l=>200+(l-1)*140;
 function pilot(){let x=P.xp,l=1;while(x>=xpNeed(l)&&l<250){x-=xpNeed(l);l++}return{level:l,into:x,need:xpNeed(l),sp:Math.max(0,l-1-P.skills.length)}}
 function addXp(n){const a=pilot().level;P.xp+=Math.max(0,Math.floor(n));return pilot().level>a}
 function stats(){
-  const u=P.up,k=skin(),g=P.load.map(id=>GEAR.find(x=>x.id===id).b),[w,wg,c]=g,has=new Set(P.skills);
+  const u=P.up,k=skin(),g=P.load.map((id,i)=>(GEAR.find(x=>x.id===id)||GEAR.find(x=>x.slot===i)||GEAR[0]).b),[w,wg,c]=g,has=new Set(P.skills);
   let hp=100+(u.armour-1)*25+(c.hp||0)+k.hp,dmg=[12,15,19,23,28][u.firepower-1]+(w.dmg||0)+k.dmg;
   let fire=Math.max(1-(u.firerate-1)*.07,.72)*(w.fire||1)*k.fire,dur=2.4+(u.boost-1)*.525+(wg.boost||0)+k.boost,cd=Math.max(6-(u.boost-1)*.625,3.5)*(wg.cd||1);
   let regen=0,taken=1,grace=0,lock=0,agi=(1+(u.handling-1)*.08)*k.agi,xp=1+(c.xp||0),coin=1+(c.coin||0);
